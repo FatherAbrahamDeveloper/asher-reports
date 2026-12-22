@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+.env
+*.local
+client/public/mediapipe
+
+# Business records for the one-off import: keep out of git
+server/data/

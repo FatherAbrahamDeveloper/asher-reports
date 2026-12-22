@@ -1,0 +1,24 @@
+name: Nightly database backup
+on:
+  schedule:
+    - cron: '30 23 * * *' # 00:30 Lagos time
+  workflow_dispatch:
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL 16 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-16
+      - name: Dump
+        env:
+          DATABASE_URL: ${{ secrets.NEON_DIRECT_URL }}
+        run: /usr/lib/postgresql/16/bin/pg_dump "$DATABASE_URL" --no-owner --format=custom -f asher-reports-$(date +%F).dump
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asher-reports-backup-${{ github.run_id }}
+          path: '*.dump'
+          retention-days: 30
