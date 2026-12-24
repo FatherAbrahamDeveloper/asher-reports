@@ -21,7 +21,7 @@ const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
   // Management oversees: sees all three businesses, analytics and exports, but does not do staff work.
   MANAGEMENT: [
-    'store.read', 'hotel.read', 'renamy.read', 'corrections.decide', 'rota.manage',
+    'store.read', 'hotel.read', 'renamy.read', 'corrections.decide',
     'imprest.read', 'imprest.write', 'analytics.read', 'reports.export', 'users.read', 'notes.use',
   ],
   STORE_STAFF: ['store.read', 'store.submit', 'corrections.request'],
