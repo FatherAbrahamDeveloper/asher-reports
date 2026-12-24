@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { Alert, Button, Card, Field, Input, Logo } from '../components/ui';
 import { ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { InstallButton } from '../components/InstallButton';
 
 export function LoginPage() {
   const { login } = useAuth();
@@ -30,6 +31,7 @@ export function LoginPage() {
   return (
     <div className="flex min-h-full items-center justify-center px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
+        <div className="flex justify-end"><InstallButton /></div>
         <Logo className="justify-center" />
         <Card>
           <form onSubmit={submit} className="space-y-4">

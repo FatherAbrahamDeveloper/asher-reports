@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router';
 import { Badge, Logo } from './ui';
+import { InstallButton } from './InstallButton';
 import { BRAND, RENAMY_LOGO, themeFor } from '../lib/brand';
 import { ROLE_LABEL, useAuth } from '../lib/auth';
 
@@ -44,6 +45,7 @@ export function Layout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print sticky top-0 z-10 flex items-center justify-between border-b border-ink/10 bg-white/95 px-4 py-3 backdrop-blur" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}>
           <Logo src={compactLogo} compact className="md:hidden" />
+          <InstallButton className="ml-auto mr-3" />
           <Link to="/profile" className="ml-auto flex items-center gap-2 text-right" aria-label="Your profile">
             <div className="hidden text-sm font-medium sm:block">{me.user.fullName}</div>
             <span className="hidden sm:inline-flex"><Badge tone={tone}>{ROLE_LABEL[me.user.role]}</Badge></span>
