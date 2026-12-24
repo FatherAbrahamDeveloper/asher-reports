@@ -21,12 +21,12 @@ const PENDING = (uid: string) => `pending.hotel.${uid}`;
 
 export function HotelPage() {
   const { can } = useAuth();
-  const manager = can('corrections.decide');
+  const overseer = can('analytics.read');
   return (
     <div data-theme="hotel" className="space-y-5">
       <DaySection />
-      {manager && <NegotiatedPrices />}
-      {manager && <RatesCard />}
+      {overseer && <NegotiatedPrices />}
+      {can('settings.manage') && <RatesCard />}
       <DutyCalendar business="HOTEL" />
       <HotelHistory />
     </div>
@@ -42,7 +42,8 @@ function DaySection() {
   const { me, can } = useAuth();
   const qc = useQueryClient();
   const uid = me!.user.id;
-  const manager = can('corrections.decide');
+  const manager = can('records.override');
+  const overseer = can('analytics.read');
   const [chosen, setChosen] = useState<string | null>(null);
   const today = useQuery({ queryKey: ['hotel', 'today'], queryFn: () => api<Today>('/hotel/today') });
   const isPreset = !chosen || chosen === today.data?.businessDate || chosen === today.data?.yesterday;
@@ -94,7 +95,7 @@ function DaySection() {
             <button key={d} onClick={() => setChosen(d)} className={`rounded-lg px-3 py-1.5 ${date === d ? 'bg-brand text-on-brand' : 'text-ink/70'}`}>{i === 0 ? 'Today' : 'Yesterday'}</button>
           ))}
         </div>
-        {manager && <Input type="date" value={date} max={t.businessDate} onChange={(e) => setChosen(e.target.value || null)} className="w-auto py-1.5" />}
+        {(manager || overseer) && <Input type="date" value={date} max={t.businessDate} onChange={(e) => setChosen(e.target.value || null)} className="w-auto py-1.5" />}
         {date === t.yesterday && <span className="text-xs text-ink/55">Use Yesterday for guests who came after midnight but belong to the previous day.</span>}
       </div>
       {!day ? <Card><Spinner /></Card> : (
@@ -198,7 +199,7 @@ function AddBooking({ date, onSaved, onQueued }: { date: string; onSaved: () => 
 
 function DayCard({ day, canSubmit, onChanged }: { day: Day; canSubmit: boolean; onChanged: () => void }) {
   const { can } = useAuth();
-  const manager = can('corrections.decide');
+  const manager = can('records.override');
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);

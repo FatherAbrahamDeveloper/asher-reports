@@ -237,6 +237,7 @@ function StaffReports() {
 
 type AttRow = Att & { id: string; userId: string; fullName: string; workDate: string; missedClockOut: boolean; reportSubmitted: boolean; adjustmentNote: string | null };
 function AttendanceTable() {
+  const { can } = useAuth();
   const qc = useQueryClient();
   const { data, isLoading } = useQuery({ queryKey: ['renamy', 'attendance'], queryFn: () => api<{ month: string; rows: AttRow[] }>('/renamy/attendance') });
   const [fixing, setFixing] = useState<string | null>(null);
@@ -266,7 +267,7 @@ function AttendanceTable() {
                     {r.adjustmentNote && <div className="text-xs text-ink/55">Fixed: {r.adjustmentNote}</div>}
                   </td>
                   <td className="pr-2">{r.reportSubmitted ? <Badge tone="good">Yes</Badge> : <Badge tone="warn">No</Badge>}</td>
-                  <td>{!r.clockOutAt && r.missedClockOut && <button className="text-brand underline" onClick={() => { setFixing(r.id); setError(null); }}>Fix</button>}</td>
+                  <td>{can('records.override') && !r.clockOutAt && r.missedClockOut && <button className="text-brand underline" onClick={() => { setFixing(r.id); setError(null); }}>Fix</button>}</td>
                 </tr>
               ))}
             </tbody>

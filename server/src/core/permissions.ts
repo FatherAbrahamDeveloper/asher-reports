@@ -8,6 +8,8 @@ export const PERMISSIONS = [
   'hotel.read', 'hotel.write',
   'renamy.read', 'renamy.write',
   'corrections.request', 'corrections.decide',
+  // Change other people's records after the fact: old dates, locked reports, bookings, attendance.
+  'records.override', 'rota.manage',
   'imprest.read', 'imprest.write',
   'analytics.read', 'reports.export',
   'users.read', 'users.manage',
@@ -17,9 +19,10 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
   SUPER_ADMIN: PERMISSIONS,
+  // Management oversees: sees all three businesses, analytics and exports, but does not do staff work.
   MANAGEMENT: [
-    'store.read', 'store.submit', 'hotel.read', 'hotel.write', 'renamy.read', 'renamy.write', 'corrections.decide',
-    'imprest.read', 'imprest.write', 'analytics.read', 'reports.export', 'users.read', 'audit.read', 'notes.use',
+    'store.read', 'hotel.read', 'renamy.read', 'corrections.decide', 'rota.manage',
+    'imprest.read', 'imprest.write', 'analytics.read', 'reports.export', 'users.read', 'notes.use',
   ],
   STORE_STAFF: ['store.read', 'store.submit', 'corrections.request'],
   HOTEL_STAFF: ['hotel.read', 'hotel.write', 'corrections.request'],

@@ -15,6 +15,7 @@ export function MorePage() {
     { to: '/imprest', label: 'Imprest book', icon: 'imprest' as const, show: can('imprest.read') },
     { to: '/notes', label: 'My notes', icon: 'notes' as const, show: can('notes.use') },
     { to: '/accounts', label: 'Staff accounts', icon: 'accounts' as const, show: can('users.read') },
+    { to: '/activity', label: 'Activity log', icon: 'activity' as const, show: can('audit.read') },
     { to: '/profile', label: 'Profile and password', icon: 'profile' as const, show: true },
   ].filter((l) => l.show);
   return (

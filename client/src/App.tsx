@@ -12,6 +12,7 @@ import { AccountsPage } from './pages/AccountsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { StorePage } from './pages/StorePage';
 import { NotesPage } from './pages/NotesPage';
+import { ActivityPage } from './pages/ActivityPage';
 import { MorePage } from './pages/MorePage';
 import { HotelPage } from './pages/HotelPage';
 // Heavier pages load only when opened, so staff phones download less.
@@ -62,6 +63,7 @@ export default function App() {
               <Route path="accounts" element={<Allow permission="users.read"><AccountsPage /></Allow>} />
               <Route path="analytics" element={<Allow permission="analytics.read"><AnalyticsPage /></Allow>} />
               <Route path="notes" element={<Allow permission="notes.use"><NotesPage /></Allow>} />
+              <Route path="activity" element={<Allow permission="audit.read"><ActivityPage /></Allow>} />
               <Route path="more" element={<MorePage />} />
               <Route path="profile" element={<ProfilePage />} />
             </Route>

@@ -175,3 +175,28 @@ describe('analytics and exports', () => {
     expect(x.headers['content-type']).toContain('spreadsheetml');
   });
 });
+
+describe('management oversees but does not do staff work', () => {
+  it('blocks store submits and booking changes, and keeps the audit log for the Super Admin', async () => {
+    const day = lagosDate();
+    const { rooms } = (await request(app).get('/api/v1/hotel/rooms').set(bearer(hotel1))).body.data;
+    const added = await request(app).post('/api/v1/hotel/bookings').set(bearer(hotel1)).send({ roomId: rooms[0].id, stay: 'H2', amount: 10000 });
+    const booking = added.body.data.bookings.at(-1);
+
+    // Management can see the day but cannot cancel, edit or add bookings.
+    expect((await request(app).get(`/api/v1/hotel/days/${day}`).set(bearer(mgr))).status).toBe(200);
+    expect((await request(app).post(`/api/v1/hotel/bookings/${booking.id}/cancel`).set(bearer(mgr)).send({ reason: 'no reason' })).status).toBe(403);
+    expect((await request(app).post('/api/v1/hotel/bookings').set(bearer(mgr)).send({ roomId: rooms[0].id, stay: 'H2', amount: 1 })).status).toBe(403);
+    expect((await request(app).post('/api/v1/store/reports').set(bearer(mgr)).send({ pos: 1, cash: 0, system: 1, margin: 0, transactions: 1, snooker: null, businessDate: addDays(day, -5) })).status).toBe(403);
+
+    // Super Admin can still step in, and every step is in the activity log.
+    const cancel = await request(app).post(`/api/v1/hotel/bookings/${booking.id}/cancel`).set(bearer(root)).send({ reason: 'Guest left, refunded' });
+    expect(cancel.status).toBe(200);
+    expect((await request(app).get('/api/v1/audit').set(bearer(mgr))).status).toBe(403);
+    const log = await request(app).get('/api/v1/audit?sensitive=1').set(bearer(root));
+    expect(log.status).toBe(200);
+    const row = log.body.data.rows.find((r: { action: string; entityId: string }) => r.action === 'hotel.booking_cancelled' && r.entityId === booking.id);
+    expect(row).toMatchObject({ actorRole: 'SUPER_ADMIN', sensitive: true, after: { reason: 'Guest left, refunded' } });
+    expect(row.before.amount).toBe(10000);
+  });
+});

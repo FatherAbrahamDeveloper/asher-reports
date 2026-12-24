@@ -7,7 +7,7 @@ import { authenticate, requireBusiness, requirePermission } from '../../core/aut
 import { badRequest, conflict, forbidden, notFound } from '../../core/errors.js';
 import { ok } from '../../core/http.js';
 import { audit } from '../../core/audit.js';
-import { isManagementRole } from '../../core/permissions.js';
+import { hasPermission } from '../../core/permissions.js';
 import { addDays, lagosDate } from '../../core/time.js';
 
 export const storeRouter = Router();
@@ -68,9 +68,9 @@ function allowedDate(req: Request, requested: string | undefined) {
   const today = lagosDate();
   const date = requested ?? today;
   if (date > today) throw badRequest('Business date cannot be in the future');
-  // Staff can submit today's report, or yesterday's if they missed it. Management can enter any past date.
-  if (!isManagementRole(req.user!.role) && date < addDays(today, -1)) {
-    throw forbidden('You can only submit today\'s or yesterday\'s report. Ask management to enter older reports.');
+  // Staff can submit today's report, or yesterday's if they missed it. Super Admin can enter any past date.
+  if (!hasPermission(req.user!.role, 'records.override') && date < addDays(today, -1)) {
+    throw forbidden('You can only submit today\'s or yesterday\'s report. Ask the Super Admin to enter older reports.');
   }
   return date;
 }
@@ -184,7 +184,7 @@ storeRouter.post('/reports/:id/correction-request', requirePermission('store.rea
   ok(res, { correctionId: c.id }, 201);
 });
 
-/** Edit a submitted report: management any time (reason required), staff only after a manager allows their request. */
+/** Edit a submitted report: Super Admin any time (reason required); staff the same day, or after management allows their request. */
 const editBody = reportInput.omit({ businessDate: true, idempotencyKey: true }).extend({ changeReason: z.string().trim().min(3, 'Please say what you changed and why').max(500) });
 
 storeRouter.put('/reports/:id', requirePermission('store.read'), async (req, res) => {
@@ -195,7 +195,7 @@ storeRouter.put('/reports/:id', requirePermission('store.read'), async (req, res
   if (!current) throw notFound('Report not found');
 
   const correction = await pendingCorrection(id);
-  const manager = isManagementRole(user.role);
+  const manager = hasPermission(user.role, 'records.override');
   const allowedCorrection = current.status === 'CORRECTION_ALLOWED' && correction?.status === 'ALLOWED' && correction.requestedById === user.id;
   if (!manager && !allowedCorrection && !sameDayOwner(current.submittedById, current.submittedAt, user.id)) {
     throw forbidden('This report is locked. Request a correction first.');

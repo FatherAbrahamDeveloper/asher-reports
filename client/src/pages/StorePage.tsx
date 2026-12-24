@@ -41,7 +41,7 @@ function TodaySection() {
   const [pending, setPending] = useState<Payload | null>(() => readLocal<Payload>(PENDING_KEY(uid)));
   const [sendError, setSendError] = useState<string | null>(null);
   const [date, setDate] = useState<string | null>(null);
-  const isManager = can('corrections.decide');
+  const isManager = can('records.override');
 
   const refresh = useCallback(() => qc.invalidateQueries({ queryKey: ['store'] }), [qc]);
 
@@ -289,7 +289,7 @@ function ReportView({ report, correction, canSelfEdit, onChanged, compact }: { r
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const text = storeReportText(report);
-  const isManager = can('corrections.decide');
+  const isManager = can('records.override');
   const canMakeCorrection = report.status === 'CORRECTION_ALLOWED' && correction?.status === 'ALLOWED' && correction.requestedById === me!.user.id;
 
   const ask = useMutation({
@@ -337,7 +337,7 @@ function ReportView({ report, correction, canSelfEdit, onChanged, compact }: { r
         {typeof navigator !== 'undefined' && 'share' in navigator && <Button variant="secondary" onClick={share}>Share</Button>}
         {isManager && <Button variant="ghost" onClick={() => setEditing(true)}>Edit report</Button>}
         {!isManager && (canMakeCorrection || canSelfEdit) && <Button onClick={() => setEditing(true)}>{canSelfEdit ? 'Fix my report' : 'Make correction'}</Button>}
-        {!isManager && !canSelfEdit && !correction && !asking && <Button variant="ghost" onClick={() => setAsking(true)}>Request correction</Button>}
+        {!isManager && can('corrections.request') && !canSelfEdit && !correction && !asking && <Button variant="ghost" onClick={() => setAsking(true)}>Request correction</Button>}
         {can('settings.manage') && !deleting && <Button variant="ghost" className="text-red-700" onClick={() => setDeleting(true)}>Delete</Button>}
       </div>
       {canSelfEdit && !isManager && <p className="text-xs text-ink/55">You can fix this report yourself until midnight. After that, use "Request correction".</p>}

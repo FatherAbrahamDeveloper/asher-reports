@@ -7,7 +7,7 @@ import { authenticate, requireBusiness, requirePermission } from '../../core/aut
 import { badRequest, conflict, forbidden, notFound } from '../../core/errors.js';
 import { ok } from '../../core/http.js';
 import { audit } from '../../core/audit.js';
-import { isManagementRole } from '../../core/permissions.js';
+import { hasPermission } from '../../core/permissions.js';
 import { addDays, lagosDate } from '../../core/time.js';
 
 export const hotelRouter = Router();
@@ -24,12 +24,12 @@ async function hotelId() {
   return (hotelIdCache = c.id);
 }
 
-/** Staff can enter today or yesterday (a 1am guest goes on the previous day). Management any past date. */
+/** Staff can enter today or yesterday (a 1am guest goes on the previous day). Super Admin any past date. */
 function allowedDate(req: Request, requested: string | undefined) {
   const today = lagosDate();
   const date = requested ?? today;
   if (date > today) throw badRequest('Date cannot be in the future');
-  if (!isManagementRole(req.user!.role) && date < addDays(today, -1)) throw forbidden('You can only enter today\'s or yesterday\'s bookings.');
+  if (!hasPermission(req.user!.role, 'records.override') && date < addDays(today, -1)) throw forbidden('You can only enter today\'s or yesterday\'s bookings.');
   return date;
 }
 
@@ -82,7 +82,7 @@ hotelRouter.get('/rooms', requirePermission('hotel.read'), async (_req, res) => 
 });
 
 const rateBody = z.object({ roomType: z.enum(['STANDARD', 'SUITE']), stay: z.enum(STAYS), price: z.coerce.number().int().min(0).max(10_000_000) });
-hotelRouter.post('/rates', requirePermission('corrections.decide'), async (req, res) => {
+hotelRouter.post('/rates', requirePermission('settings.manage'), async (req, res) => {
   const { roomType, stay, price } = rateBody.parse(req.body);
   const today = lagosDate();
   await db.transaction(async (tx) => {
@@ -182,7 +182,7 @@ async function editableBooking(req: Request, id: string) {
   const [b] = await db.select().from(hotelBookings).where(and(eq(hotelBookings.id, id), eq(hotelBookings.companyId, await hotelId())));
   if (!b) throw notFound('Booking not found');
   const sameDayOwner = b.recordedById === req.user!.id && lagosDate(b.createdAt) === lagosDate();
-  if (!isManagementRole(req.user!.role) && !sameDayOwner) throw forbidden('Only management can change this booking now.');
+  if (!hasPermission(req.user!.role, 'records.override') && !sameDayOwner) throw forbidden('Only the Super Admin can change this booking now.');
   return b;
 }
 
@@ -216,7 +216,7 @@ hotelRouter.post('/bookings/:id/cancel', requirePermission('hotel.write'), async
 });
 
 /** Negotiated prices for management review: bookings paid below the reference price. */
-hotelRouter.get('/negotiated', requirePermission('corrections.decide'), async (req, res) => {
+hotelRouter.get('/negotiated', requirePermission('analytics.read'), async (req, res) => {
   const q = z.object({ from: isoDate.optional(), to: isoDate.optional() }).parse(req.query);
   const to = q.to ?? lagosDate();
   const from = q.from ?? addDays(to, -30);

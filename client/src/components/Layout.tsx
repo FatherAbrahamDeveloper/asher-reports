@@ -22,6 +22,7 @@ export function Layout() {
     { to: '/imprest', label: 'Imprest', icon: 'imprest' as const, show: can('imprest.read') },
     { to: '/notes', label: 'Notes', icon: 'notes' as const, show: can('notes.use') },
     { to: '/accounts', label: 'Accounts', icon: 'accounts' as const, show: can('users.read') },
+    { to: '/activity', label: 'Activity log', icon: 'activity' as const, show: can('audit.read') },
     { to: '/profile', label: 'Profile', icon: 'profile' as const, show: true },
   ].filter((i) => i.show);
 

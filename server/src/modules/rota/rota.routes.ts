@@ -7,7 +7,7 @@ import { authenticate, canAccessBusiness, requirePermission } from '../../core/a
 import { badRequest, notFound } from '../../core/errors.js';
 import { ok } from '../../core/http.js';
 import { audit } from '../../core/audit.js';
-import { BUSINESSES, isManagementRole, type Business, type Role } from '../../core/permissions.js';
+import { BUSINESSES, hasPermission, isManagementRole, type Business, type Role } from '../../core/permissions.js';
 import { lagosDate } from '../../core/time.js';
 
 // Duty calendar: which days each staff member works, per month.
@@ -47,7 +47,7 @@ rotaRouter.get('/', async (req, res) => {
   const entries = await db.select({ userId: rotaEntries.userId, date: rotaEntries.dutyDate, shift: rotaEntries.shift }).from(rotaEntries)
     .where(and(eq(rotaEntries.companyId, await companyFor(q.business)), between(rotaEntries.dutyDate, days[0], days[days.length - 1]),
       onlySelf ? eq(rotaEntries.userId, u.id) : undefined));
-  ok(res, { business: q.business, month: m, days, staff, entries, canEdit: isManagementRole(u.role) });
+  ok(res, { business: q.business, month: m, days, staff, entries, canEdit: hasPermission(u.role, 'rota.manage') });
 });
 
 async function checkStaff(business: Business, userId: string) {
@@ -59,7 +59,7 @@ const setBody = z.object({
   business: z.enum(BUSINESSES), userId: z.string().uuid(), date: isoDate,
   shift: z.enum(['FULL', 'MORNING', 'AFTERNOON']).nullable(),
 });
-rotaRouter.post('/set', requirePermission('corrections.decide'), async (req, res) => {
+rotaRouter.post('/set', requirePermission('rota.manage'), async (req, res) => {
   const { business, userId, date, shift } = setBody.parse(req.body);
   await checkStaff(business, userId);
   if (shift && shift !== 'FULL' && !(business === 'STORE' && weekday(date) === 0)) {
@@ -77,7 +77,7 @@ const patternBody = z.object({
   weekdays: z.array(z.number().int().min(0).max(6)).max(7),
 });
 /** Replace a person's month with a weekly pattern, e.g. Mon, Wed, Fri. Single days can be adjusted afterwards. */
-rotaRouter.post('/pattern', requirePermission('corrections.decide'), async (req, res) => {
+rotaRouter.post('/pattern', requirePermission('rota.manage'), async (req, res) => {
   const { business, userId, month: m, weekdays } = patternBody.parse(req.body);
   await checkStaff(business, userId);
   const companyId = await companyFor(business);

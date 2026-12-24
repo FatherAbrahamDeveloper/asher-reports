@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { and, asc, between, desc, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { db } from '../../db/client.js';
 import { attendance, settings, users, workReports, workTasks } from '../../db/schema.js';
-import { authenticate, requireBusiness } from '../../core/auth.js';
+import { authenticate, requireBusiness, requirePermission } from '../../core/auth.js';
 import { AppError, badRequest, forbidden, notFound } from '../../core/errors.js';
 import { ok } from '../../core/http.js';
 import { audit } from '../../core/audit.js';
@@ -192,7 +192,7 @@ renamyRouter.get('/attendance', onlyManagement, async (req, res) => {
 });
 
 /** Management fixes a missed or wrong clock-out time, with a note. */
-renamyRouter.patch('/attendance/:id', onlyManagement, async (req, res) => {
+renamyRouter.patch('/attendance/:id', requirePermission('records.override'), async (req, res) => {
   const id = z.string().uuid().parse(req.params.id);
   const { clockOutTime, note } = z.object({ clockOutTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:MM'), note: z.string().trim().min(3).max(300) }).parse(req.body);
   const [a] = await db.select().from(attendance).where(eq(attendance.id, id));
