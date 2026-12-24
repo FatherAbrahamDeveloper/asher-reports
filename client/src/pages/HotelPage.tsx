@@ -89,9 +89,9 @@ function DaySection() {
         </Card>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex rounded-xl border border-ink/15 bg-white p-0.5 text-sm">
+        <div className="flex rounded-xl border border-ink/15 bg-surface p-0.5 text-sm">
           {[t.businessDate, t.yesterday].map((d, i) => (
-            <button key={d} onClick={() => setChosen(d)} className={`rounded-lg px-3 py-1.5 ${date === d ? 'bg-brand text-white' : 'text-ink/70'}`}>{i === 0 ? 'Today' : 'Yesterday'}</button>
+            <button key={d} onClick={() => setChosen(d)} className={`rounded-lg px-3 py-1.5 ${date === d ? 'bg-brand text-on-brand' : 'text-ink/70'}`}>{i === 0 ? 'Today' : 'Yesterday'}</button>
           ))}
         </div>
         {manager && <Input type="date" value={date} max={t.businessDate} onChange={(e) => setChosen(e.target.value || null)} className="w-auto py-1.5" />}
@@ -164,7 +164,7 @@ function AddBooking({ date, onSaved, onQueued }: { date: string; onSaved: () => 
         <div className="grid grid-cols-5 gap-2">
           {rooms.data.rooms.map((r) => (
             <button key={r.id} type="button" onClick={() => pickRoom(r.id)}
-              className={`min-h-12 rounded-xl border-2 font-semibold ${roomId === r.id ? 'border-brand bg-brand text-white' : 'border-ink/10 bg-white'}`}>
+              className={`min-h-12 rounded-xl border-2 font-semibold ${roomId === r.id ? 'border-brand bg-brand text-on-brand' : 'border-ink/10 bg-surface'}`}>
               {r.number}{r.type === 'SUITE' && <div className="text-[10px] font-normal">suite</div>}
             </button>
           ))}
@@ -176,7 +176,7 @@ function AddBooking({ date, onSaved, onQueued }: { date: string; onSaved: () => 
             const price = room ? rooms.data.rates.find((r) => r.roomType === room.type && r.stay === s)?.price : undefined;
             return (
               <button key={s} type="button" onClick={() => pick(s)}
-                className={`rounded-xl border-2 px-2 py-2 text-sm ${stay === s ? 'border-brand bg-brand-soft font-semibold' : 'border-ink/10 bg-white'}`}>
+                className={`rounded-xl border-2 px-2 py-2 text-sm ${stay === s ? 'border-brand bg-brand-soft font-semibold' : 'border-ink/10 bg-surface'}`}>
                 {STAY_LABEL[s]}{price !== undefined && <div className="text-xs text-ink/55">{naira(price)}</div>}
               </button>
             );
@@ -223,7 +223,7 @@ function DayCard({ day, canSubmit, onChanged }: { day: Day; canSubmit: boolean; 
       <div className="flex items-center justify-between rounded-xl bg-brand-soft px-4 py-3">
         <span className="font-medium">Total</span><span className="text-lg font-semibold tabular-nums">{naira(day.total)}</span>
       </div>
-      <pre className="whitespace-pre-wrap rounded-xl border border-ink/10 bg-white p-4 font-mono text-sm leading-relaxed">{text}</pre>
+      <pre className="whitespace-pre-wrap rounded-xl border border-ink/10 bg-surface p-4 font-mono text-sm leading-relaxed">{text}</pre>
       {day.report && <div className="text-xs text-ink/55">Submitted by {day.report.submittedByName ?? '—'} · {dateTime(day.report.submittedAt)}</div>}
       {error && <Alert>{error}</Alert>}
       <div className="flex flex-wrap gap-2">
@@ -281,8 +281,8 @@ function BookingRow({ b, manager, onChanged }: { b: HotelBooking; manager: boole
       </div>
       {canChange && !mode && (
         <div className="mt-1 flex gap-1 pl-14">
-          <Button variant="ghost" className="min-h-8 px-2 text-sm" onClick={() => setMode('edit')}>Edit</Button>
-          <Button variant="ghost" className="min-h-8 px-2 text-sm" onClick={() => setMode('cancel')}>Cancel booking</Button>
+          <Button variant="secondary" className="!min-h-8 whitespace-nowrap !rounded-full !px-3 !py-1 text-sm" onClick={() => setMode('edit')}>Edit</Button>
+          <Button variant="secondary" className="!min-h-8 whitespace-nowrap !rounded-full !px-3 !py-1 text-sm" onClick={() => setMode('cancel')}>Cancel booking</Button>
         </div>
       )}
       {mode && (
@@ -290,12 +290,12 @@ function BookingRow({ b, manager, onChanged }: { b: HotelBooking; manager: boole
           {mode === 'edit' && rooms.data && (
             <div className="grid gap-2 sm:grid-cols-3">
               <Field label="Room">
-                <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="w-full rounded-xl border border-ink/15 bg-white px-3 py-2.5">
+                <select value={roomId} onChange={(e) => setRoomId(e.target.value)} className="w-full rounded-xl border border-ink/15 bg-surface px-3 py-2.5">
                   {rooms.data.rooms.map((r) => <option key={r.id} value={r.id}>{r.number}</option>)}
                 </select>
               </Field>
               <Field label="Stay">
-                <select value={stay ?? ''} onChange={(e) => setStay((e.target.value || null) as Stay | null)} className="w-full rounded-xl border border-ink/15 bg-white px-3 py-2.5">
+                <select value={stay ?? ''} onChange={(e) => setStay((e.target.value || null) as Stay | null)} className="w-full rounded-xl border border-ink/15 bg-surface px-3 py-2.5">
                   {STAYS.map((s) => <option key={s} value={s}>{STAY_LABEL[s]}</option>)}<option value="">Other</option>
                 </select>
               </Field>

@@ -82,7 +82,7 @@ export function PhotoCapture({ value, onChange }: { value: CapturedPhoto | null;
         ) : (
           <>
             <Button type="button" onClick={start}>{value ? 'Retake photo' : 'Open camera'}</Button>
-            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-ink/15 bg-white px-4 font-medium hover:bg-ink/5">
+            <label className="inline-flex min-h-11 cursor-pointer items-center rounded-xl border border-ink/15 bg-surface px-4 font-medium hover:bg-ink/5">
               Choose photo
               <input type="file" accept="image/*" capture="user" className="hidden" onChange={(e) => pickFile(e.target.files?.[0])} />
             </label>

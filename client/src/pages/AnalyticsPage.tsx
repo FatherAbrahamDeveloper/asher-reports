@@ -26,7 +26,7 @@ type Today = {
 };
 
 // Brand colours stand for the business, never for rank. Each chart shows one business only.
-const COLOR = { store: '#c8102e', hotel: '#a8823a', renamy: '#4a6b0c', ink: '#5b6153' };
+const COLOR = { store: 'var(--store)', hotel: 'var(--hotel)', renamy: 'var(--renamy)', ink: 'var(--chart-axis)' };
 const BUSINESS_LABEL: Record<string, string> = { STORE: 'Asher Superstores', HOTEL: 'Asher Hotel and Suites', GENERAL: 'Renamy / General', UNTAGGED: 'Not tagged' };
 
 const lagosToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
@@ -68,7 +68,7 @@ export function AnalyticsPage() {
     <div data-theme="renamy" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Analytics</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">Analytics</h1>
           <p className="text-sm text-ink/60">{longDate(range.from)} to {longDate(range.to)}{data && ` · compared with the ${data.days} days before`}</p>
         </div>
         <Button variant="secondary" className="no-print" onClick={() => window.print()}>Print / save as PDF</Button>
@@ -81,7 +81,7 @@ export function AnalyticsPage() {
         <div className="flex flex-wrap gap-2">
           {options.map((o) => (
             <button key={o.label} onClick={() => setRange(o)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${range.label === o.label ? 'bg-brand text-white' : 'border border-ink/15 bg-white text-ink/75'}`}>{o.label}</button>
+              className={`rounded-full px-3.5 py-1.5 text-sm font-medium ${range.label === o.label ? 'bg-brand text-on-brand' : 'border border-ink/15 bg-surface text-ink/75'}`}>{o.label}</button>
           ))}
         </div>
         <div className="grid grid-cols-2 gap-2 sm:max-w-md">
@@ -145,7 +145,7 @@ function Change({ now, before }: { now: number; before: number }) {
 
 function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-ink/10 bg-white p-3">
+    <div className="rounded-xl border border-ink/10 bg-surface p-3">
       <div className="text-xs font-medium text-ink/55">{label}</div>
       <div className="text-xl font-semibold tabular-nums">{value}</div>
       {sub && <div className="mt-0.5">{sub}</div>}
@@ -168,7 +168,7 @@ function Section({ title, logo, theme, children }: { title: string; logo?: strin
 function ChartTip({ active, payload, label, grain, money = true }: { active?: boolean; payload?: { value: number; name: string }[]; label?: string; grain: Summary['grain']; money?: boolean }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-lg border border-ink/10 bg-white px-3 py-2 text-sm shadow-md">
+    <div className="rounded-lg border border-ink/10 bg-surface px-3 py-2 text-sm shadow-md">
       <div className="mb-0.5 font-medium">{periodLabel(String(label), grain, true)}</div>
       {payload.map((p) => <div key={p.name} className="tabular-nums text-ink/75">{p.name}: <b className="text-ink">{money ? naira(p.value) : p.value.toLocaleString('en-NG')}</b></div>)}
     </div>
@@ -179,7 +179,7 @@ function ChartTip({ active, payload, label, grain, money = true }: { active?: bo
 function TimeChart({ d, dataKey, name, color, kind = 'bar', money = true }: { d: Summary; dataKey: keyof Summary['series'][number]; name: string; color: string; kind?: 'bar' | 'line'; money?: boolean }) {
   const [table, setTable] = useState(false);
   const rows = d.series;
-  const axis = { tick: { fontSize: 11, fill: '#6b7163' }, tickLine: false, axisLine: false };
+  const axis = { tick: { fontSize: 11, fill: 'var(--chart-axis)' }, tickLine: false, axisLine: false };
   return (
     <Card className="space-y-2">
       <div className="flex items-center justify-between">
@@ -197,15 +197,15 @@ function TimeChart({ d, dataKey, name, color, kind = 'bar', money = true }: { d:
           <ResponsiveContainer width="100%" height="100%">
             {kind === 'bar' ? (
               <BarChart data={rows} margin={{ top: 8, right: 4, left: 0, bottom: 0 }} barCategoryGap="18%">
-                <CartesianGrid vertical={false} stroke="#e7e8e1" />
+                <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                 <XAxis dataKey="period" tickFormatter={(p) => periodLabel(p, d.grain)} {...axis} minTickGap={16} />
                 <YAxis tickFormatter={money ? compact : undefined} width={48} {...axis} />
-                <Tooltip content={<ChartTip grain={d.grain} money={money} />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
+                <Tooltip content={<ChartTip grain={d.grain} money={money} />} cursor={{ fill: 'color-mix(in oklab, var(--ink) 6%, transparent)' }} />
                 <Bar dataKey={dataKey} name={name} fill={color} radius={[4, 4, 0, 0]} maxBarSize={28} />
               </BarChart>
             ) : (
               <LineChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="#e7e8e1" />
+                <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
                 <XAxis dataKey="period" tickFormatter={(p) => periodLabel(p, d.grain)} {...axis} minTickGap={16} />
                 <YAxis tickFormatter={money ? compact : undefined} width={48} {...axis} />
                 <Tooltip content={<ChartTip grain={d.grain} money={money} />} />

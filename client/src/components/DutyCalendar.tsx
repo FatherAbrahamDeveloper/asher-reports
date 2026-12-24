@@ -55,7 +55,7 @@ function RotaView({ rota }: { rota: Rota }) {
         {rota.days.map((d) => {
           const on = rota.entries.filter((e) => e.date === d);
           return (
-            <div key={d} className={`min-h-14 rounded-lg border p-1 text-left text-[11px] leading-tight ${on.length ? 'border-brand/40 bg-brand-soft' : 'border-ink/10 bg-white'}`}>
+            <div key={d} className={`min-h-14 rounded-lg border p-1 text-left text-[11px] leading-tight ${on.length ? 'border-brand/40 bg-brand-soft' : 'border-ink/10 bg-surface'}`}>
               <div className="font-semibold text-ink/70">{Number(d.slice(8))}</div>
               {single ? (on.length ? <div className="text-brand">On duty</div> : null) : on.map((e) => (
                 <div key={e.userId} className="truncate">{names.get(e.userId)}{e.shift !== 'FULL' && ` (${shiftMark(e.shift)})`}</div>
@@ -103,7 +103,7 @@ function RotaEditor({ rota }: { rota: Rota }) {
         <table className="border-separate border-spacing-0.5 text-xs">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-white" />
+              <th className="sticky left-0 z-10 bg-surface" />
               {rota.days.map((d) => (
                 <th key={d} className={`w-8 font-medium ${weekday(d) === 0 ? 'text-brand' : 'text-ink/55'}`}>
                   <div>{WD[weekday(d)][0]}</div><div>{Number(d.slice(8))}</div>
@@ -114,7 +114,7 @@ function RotaEditor({ rota }: { rota: Rota }) {
           <tbody>
             {rota.staff.map((s) => (
               <tr key={s.id}>
-                <td className="sticky left-0 z-10 bg-white pr-2">
+                <td className="sticky left-0 z-10 bg-surface pr-2">
                   <div className="max-w-28 truncate font-medium">{s.fullName}</div>
                   <button className="text-brand underline" onClick={() => { setPatternFor(s.id); setWeekdays([]); }}>Pattern</button>
                 </td>
@@ -124,7 +124,7 @@ function RotaEditor({ rota }: { rota: Rota }) {
                     <td key={d}>
                       <button
                         onClick={() => set.mutate({ userId: s.id, date: d, shift: next(e?.shift, d) })}
-                        className={`size-8 rounded-md border text-[11px] font-semibold ${e ? 'border-brand bg-brand text-white' : 'border-ink/10 bg-white text-ink/30 hover:bg-brand-soft'}`}
+                        className={`size-8 rounded-md border text-[11px] font-semibold ${e ? 'border-brand bg-brand text-on-brand' : 'border-ink/10 bg-surface text-ink/30 hover:bg-brand-soft'}`}
                         aria-label={`${s.fullName} ${d} ${e ? e.shift : 'off'}`}
                       >{e ? shiftMark(e.shift) : ''}</button>
                     </td>
@@ -141,7 +141,7 @@ function RotaEditor({ rota }: { rota: Rota }) {
           <div className="flex flex-wrap gap-1.5">
             {WD.map((d, i) => (
               <button key={d} onClick={() => setWeekdays((w) => (w.includes(i) ? w.filter((x) => x !== i) : [...w, i]))}
-                className={`rounded-lg border px-3 py-1.5 text-sm ${weekdays.includes(i) ? 'border-brand bg-brand text-white' : 'border-ink/15 bg-white'}`}>{d}</button>
+                className={`rounded-lg border px-3 py-1.5 text-sm ${weekdays.includes(i) ? 'border-brand bg-brand text-on-brand' : 'border-ink/15 bg-surface'}`}>{d}</button>
             ))}
           </div>
           <p className="text-xs text-ink/55">This replaces their days for this month. You can still change single days afterwards.</p>

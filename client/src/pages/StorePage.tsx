@@ -95,7 +95,7 @@ function TodaySection() {
               <div className="flex rounded-xl border border-ink/15 p-0.5 text-sm">
                 {[data.businessDate, data.yesterday].map((d, i) => (
                   <button key={d} type="button" onClick={() => setDate(d)}
-                    className={`rounded-lg px-3 py-1.5 ${chosen === d ? 'bg-brand text-white' : 'text-ink/70'}`}>{i === 0 ? 'Today' : 'Yesterday'}</button>
+                    className={`rounded-lg px-3 py-1.5 ${chosen === d ? 'bg-brand text-on-brand' : 'text-ink/70'}`}>{i === 0 ? 'Today' : 'Yesterday'}</button>
                 ))}
               </div>
             )}
@@ -241,7 +241,7 @@ function ReportForm({ businessDate, existing, onSubmitted, onQueued, onCancel }:
             </div>
             <Field label="Reason for the difference" error={errors.reason}>
               <textarea value={f.reason} onChange={(e) => set('reason', e.target.value)} rows={2} maxLength={1000}
-                className="w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25" />
+                className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25" />
             </Field>
           </div>
         )
@@ -251,7 +251,7 @@ function ReportForm({ businessDate, existing, onSubmitted, onQueued, onCancel }:
         <div className="rounded-xl bg-ink/[0.03] p-3">
           <Field label="Note (optional)" hint="e.g. what the till expense was for, or anything unusual today">
             <textarea value={f.notes} onChange={(e) => set('notes', e.target.value)} rows={2} maxLength={1000}
-              className="w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25" />
+              className="w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25" />
           </Field>
         </div>
       ) : (

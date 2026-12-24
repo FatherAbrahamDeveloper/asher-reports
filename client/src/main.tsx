@@ -1,3 +1,4 @@
+import './lib/theme'
 import './lib/install'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

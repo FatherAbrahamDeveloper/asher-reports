@@ -26,10 +26,15 @@ export function ImprestPage() {
     <div data-theme="renamy" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">Imprest book</h1>
+          <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">Imprest book</h1>
           <p className="text-sm text-ink/60">Money received and spent. The balance is worked out from the entries.</p>
         </div>
-        {data && <div className="rounded-2xl bg-brand px-5 py-3 text-white"><div className="text-xs opacity-80">Current balance</div><div className="text-2xl font-semibold tabular-nums">{naira(data.currentBalance)}</div></div>}
+        {data && (
+          <div className="brand-glow w-full rounded-[1.25rem] border border-line bg-surface px-5 py-4 sm:w-auto sm:min-w-64">
+            <div className="text-sm text-ink/60">Current balance</div>
+            <div className="tabular mt-1 font-display text-4xl font-semibold text-brand">{naira(data.currentBalance)}</div>
+          </div>
+        )}
       </div>
       {data && <AddEntry hasOpening={data.hasOpening} />}
       <ExpenditureMessage />
@@ -87,7 +92,7 @@ function AddEntry({ hasOpening }: { hasOpening: boolean }) {
     <Card className="space-y-4">
       <div className="flex flex-wrap gap-2">
         {((hasOpening ? ['EXPENSE', 'RECEIVED'] : ['EXPENSE', 'RECEIVED', 'OPENING']) as ('EXPENSE' | 'RECEIVED' | 'OPENING')[]).map((t) => (
-          <button key={t} onClick={() => setType(t)} className={`rounded-xl px-3.5 py-2 text-sm font-medium ${type === t ? 'bg-brand text-white' : 'border border-ink/15 bg-white'}`}>
+          <button key={t} onClick={() => setType(t)} className={`rounded-xl px-3.5 py-2 text-sm font-medium ${type === t ? 'bg-brand text-on-brand' : 'border border-ink/15 bg-surface'}`}>
             {t === 'EXPENSE' ? 'Expenditure' : t === 'RECEIVED' ? 'Imprest received' : 'Starting balance'}
           </button>
         ))}
@@ -168,10 +173,10 @@ function EntryRow({ e }: { e: Entry }) {
         </div>
       </div>
       {!mode && (
-        <div className="mt-1 flex gap-1">
-          <Button variant="ghost" className="min-h-8 px-2 text-sm" onClick={() => setMode('receipt')}>Receipt</Button>
-          {out && !e.cancelledAt && <Button variant="ghost" className="min-h-8 px-2 text-sm" onClick={() => setMode('tag')}>{e.expenseFor ? 'Change tag' : 'Tag business'}</Button>}
-          {!e.cancelledAt && <Button variant="ghost" className="min-h-8 px-2 text-sm" onClick={() => setMode('cancel')}>Cancel entry</Button>}
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <Button variant="secondary" className="!min-h-8 whitespace-nowrap !rounded-full !px-3 !py-1 text-sm" onClick={() => setMode('receipt')}>Receipt</Button>
+          {out && !e.cancelledAt && <Button variant="secondary" className="!min-h-8 whitespace-nowrap !rounded-full !px-3 !py-1 text-sm" onClick={() => setMode('tag')}>{e.expenseFor ? 'Change tag' : 'Tag business'}</Button>}
+          {!e.cancelledAt && <Button variant="secondary" className="!min-h-8 whitespace-nowrap !rounded-full !px-3 !py-1 text-sm" onClick={() => setMode('cancel')}>Cancel entry</Button>}
         </div>
       )}
       {mode === 'tag' && (

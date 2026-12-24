@@ -82,7 +82,7 @@ export function createApp() {
   app.use('/api/v1', v1);
 
   // In production the same service also serves the app itself (client/dist), so app and API share one address.
-  const clientDist = process.env.CLIENT_DIST ?? path.resolve(process.cwd(), '../client/dist');
+  const clientDist = path.resolve(process.cwd(), process.env.CLIENT_DIST ?? '../client/dist');
   if (fs.existsSync(path.join(clientDist, 'index.html'))) {
     app.use(express.static(clientDist, {
       index: false,

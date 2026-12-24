@@ -29,12 +29,12 @@ export function AccountsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-semibold">Staff accounts</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">Staff accounts</h1>
       {!can('users.manage') && <Alert tone="info">You can view accounts. Only the Super Admin can approve or change them.</Alert>}
       <div className="flex gap-2 overflow-x-auto pb-1">
         {TABS.map((t) => (
           <button key={t.key} onClick={() => setTab(t.key)}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${tab === t.key ? 'bg-brand text-white' : 'bg-white text-ink/70 border border-ink/10'}`}>
+            className={`shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium ${tab === t.key ? 'bg-brand text-on-brand' : 'bg-surface text-ink/70 border border-ink/10'}`}>
             {t.label}{t.key === 'PENDING' && pendingCount ? ` (${pendingCount})` : ''}
           </button>
         ))}

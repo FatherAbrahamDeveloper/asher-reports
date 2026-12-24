@@ -1,48 +1,129 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/bricolage-grotesque';
+
+@custom-variant dark (&:where([data-mode='dark'], [data-mode='dark'] *));
 
 @theme {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --color-ink: #1d2617;
-  --color-paper: #f6f7f1;
-  --color-renamy: #4a6b0c;
-  --color-renamy-bright: #b5e51d;
-  --color-renamy-soft: #eef6d8;
-  --color-store: #c8102e;
-  --color-store-soft: #fdecee;
-  --color-hotel: #8a6a2b;
-  --color-hotel-gold: #c49f55;
-  --color-hotel-soft: #f8f1e3;
-  --color-mgmt: #4a6b0c;
-  --color-mgmt-soft: #eef6d8;
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Each business has its own theme. Renamy (the parent company) is the default. */
+/*
+  Colours are CSS variables so the whole app flips between night (default) and day
+  by changing one attribute on <html>. Pages keep using the same class names.
+*/
 @theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-on-brand: var(--on-brand);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-brand-accent: var(--brand-accent);
   --color-brand-soft: var(--brand-soft);
+  --color-store: var(--store);
+  --color-store-soft: var(--store-soft);
+  --color-hotel: var(--hotel);
+  --color-hotel-soft: var(--hotel-soft);
+  --color-renamy: var(--renamy);
+  --color-renamy-soft: var(--renamy-soft);
+  --color-mgmt: var(--renamy);
+  --color-mgmt-soft: var(--renamy-soft);
 }
-:root, [data-theme='renamy'] {
-  --brand: #4a6b0c; --brand-dark: #34500a; --brand-accent: #b5e51d; --brand-soft: #eef6d8;
+
+/* ---------- Day ---------- */
+:root {
+  --paper: #eef1ec;
+  --surface: #ffffff;
+  --raised: #f6f8f4;
+  --ink: #15201b;
+  --line: rgb(21 32 27 / 0.09);
+  --glow-strength: 0.10;
+  --renamy: #4a6b0c;  --renamy-soft: #e9f2d3;
+  --store: #c8102e;   --store-soft: #fde9ec;
+  --hotel: #8a6a2b;   --hotel-soft: #f6eedd;
+  --chart-grid: #e2e6df; --chart-axis: #66705f;
+  color-scheme: light;
 }
-[data-theme='store'] {
-  --brand: #c8102e; --brand-dark: #9e0b23; --brand-accent: #fe0000; --brand-soft: #fdecee;
+:root, [data-theme='renamy'] { --brand: var(--renamy); --brand-dark: #34500a; --brand-accent: #b5e51d; --brand-soft: var(--renamy-soft); --on-brand: #ffffff; }
+[data-theme='store'] { --brand: var(--store); --brand-dark: #9e0b23; --brand-accent: #ff4d5e; --brand-soft: var(--store-soft); --on-brand: #ffffff; }
+[data-theme='hotel'] { --brand: var(--hotel); --brand-dark: #6c521f; --brand-accent: #e0bd78; --brand-soft: var(--hotel-soft); --on-brand: #ffffff; }
+
+/* ---------- Night ---------- */
+[data-mode='dark'] {
+  --paper: #0e1916;
+  --surface: #14221e;
+  --raised: #1a2b26;
+  --ink: #e6eee8;
+  --line: rgb(230 238 232 / 0.08);
+  --glow-strength: 0.16;
+  --renamy: #b5e51d;  --renamy-soft: rgb(181 229 29 / 0.12);
+  --store: #ff5a69;   --store-soft: rgb(255 90 105 / 0.13);
+  --hotel: #e0bd78;   --hotel-soft: rgb(224 189 120 / 0.13);
+  --chart-grid: #22352f; --chart-axis: #8fa198;
+  color-scheme: dark;
+
+  /* Status tints used across pages (alerts, badges) re-tuned for dark surfaces. */
+  --color-red-50: rgb(255 90 105 / 0.10);
+  --color-red-100: rgb(255 90 105 / 0.16);
+  --color-red-200: rgb(255 90 105 / 0.28);
+  --color-red-300: rgb(255 90 105 / 0.40);
+  --color-red-700: #ff8792;
+  --color-red-800: #ffa3ab;
+  --color-emerald-50: rgb(52 211 153 / 0.10);
+  --color-emerald-100: rgb(52 211 153 / 0.16);
+  --color-emerald-200: rgb(52 211 153 / 0.28);
+  --color-emerald-700: #5ee0b0;
+  --color-emerald-800: #86ebc5;
+  --color-amber-50: rgb(251 191 36 / 0.10);
+  --color-amber-100: rgb(251 191 36 / 0.16);
+  --color-amber-300: rgb(251 191 36 / 0.40);
+  --color-amber-800: #fcd36a;
 }
-[data-theme='hotel'] {
-  --brand: #8a6a2b; --brand-dark: #6c521f; --brand-accent: #c49f55; --brand-soft: #f8f1e3;
-}
+[data-mode='dark'], [data-mode='dark'] [data-theme='renamy'] { --brand: #b5e51d; --brand-dark: #c9f04a; --brand-accent: #b5e51d; --on-brand: #0e1916; }
+[data-mode='dark'] [data-theme='store'] { --brand: #ff5a69; --brand-dark: #ff7884; --brand-accent: #ff5a69; --on-brand: #1a0a0d; }
+[data-mode='dark'] [data-theme='hotel'] { --brand: #e0bd78; --brand-dark: #ebcd93; --brand-accent: #e0bd78; --on-brand: #1a1408; }
 
 html, body, #root { height: 100%; }
 body {
-  @apply bg-paper text-ink antialiased;
+  @apply bg-paper font-sans text-ink antialiased;
   -webkit-tap-highlight-color: transparent;
   padding-bottom: env(safe-area-inset-bottom);
+  font-feature-settings: 'ss01';
 }
-input, select, textarea, button { font-size: 16px; } /* stops iPhone zooming into fields */
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
+/* Money and counts line up in columns. */
+.tabular, td, .num { font-variant-numeric: tabular-nums; }
+@layer base {
+  input, select, textarea { font-size: 16px; } /* stops iPhone zooming into fields */
+}
+
+/* Hairlines follow the mode instead of a fixed grey. */
+.border-line { border-color: var(--line); }
+
+/* A soft wash of the current business colour behind the top of a page. */
+.brand-glow {
+  background-image: radial-gradient(120% 60% at 0% 0%, color-mix(in oklab, var(--brand) calc(var(--glow-strength) * 100%), transparent), transparent 70%);
+}
+
+/* Selects match the mode (date pickers follow color-scheme). */
+[data-mode='dark'] select option { background: var(--surface); color: var(--ink); }
+
+/* Logos are drawn for white paper; give them a light plate at night. */
+.logo-plate { border-radius: 0.6rem; }
+[data-mode='dark'] .logo-plate { background: #f4f6f2; padding: 0.3rem 0.5rem; }
+
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
 
 @media print {
   .no-print { display: none !important; }
+  :root, [data-mode='dark'] { --paper: #fff; --surface: #fff; --raised: #fff; --ink: #111; --line: #ddd; }
   body { background: #fff; padding: 0; }
   main { padding: 0 !important; max-width: none !important; }
   section, .break-inside-avoid { break-inside: avoid; }

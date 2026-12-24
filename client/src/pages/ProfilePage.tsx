@@ -18,7 +18,7 @@ export function ProfilePage() {
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-semibold">Profile</h1>
+      <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">Profile</h1>
       <Card className="flex items-center gap-4">
         <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ink/5 text-2xl font-semibold text-ink/40">
           {photo ? <img src={photo} alt="" className="size-full object-cover" /> : u.fullName[0]}
@@ -33,7 +33,7 @@ export function ProfilePage() {
         <h2 className="mb-4 font-semibold">Change password</h2>
         <ChangePasswordForm />
       </Card>
-      <button onClick={logout} className="w-full rounded-xl border border-ink/15 bg-white py-3 font-medium md:hidden">Sign out</button>
+      <button onClick={logout} className="w-full rounded-xl border border-ink/15 bg-surface py-3 font-medium md:hidden">Sign out</button>
     </div>
   );
 }

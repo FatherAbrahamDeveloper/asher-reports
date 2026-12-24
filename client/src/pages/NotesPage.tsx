@@ -5,7 +5,7 @@ import { api, ApiError } from '../lib/api';
 import { dateTime } from '../lib/format';
 
 type Note = { id: string; body: string; pinned: boolean; createdAt: string; updatedAt: string };
-const area = 'w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
+const area = 'w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
 
 /** Private notes for Management and Super Admin. Nobody else can see them. */
 export function NotesPage() {
@@ -23,7 +23,7 @@ export function NotesPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">My notes</h1>
+        <h1 className="text-[1.75rem] font-semibold leading-tight sm:text-3xl">My notes</h1>
         <p className="text-sm text-ink/60">Quick reminders for yourself. Only you can see these.</p>
       </div>
       <Card className="space-y-3">

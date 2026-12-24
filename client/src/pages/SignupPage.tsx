@@ -71,7 +71,7 @@ export function SignupPage() {
     <Shell>
       <div className="mb-3 flex justify-center gap-2 text-xs text-ink/60">
         {['Details', 'Consent', 'Photo'].map((s, i) => (
-          <span key={s} className={`rounded-full px-2.5 py-1 ${step === i + 1 ? 'bg-brand text-white' : 'bg-ink/5'}`}>{i + 1}. {s}</span>
+          <span key={s} className={`rounded-full px-2.5 py-1 ${step === i + 1 ? 'bg-brand text-on-brand' : 'bg-ink/5'}`}>{i + 1}. {s}</span>
         ))}
       </div>
       <Card>
@@ -89,7 +89,7 @@ export function SignupPage() {
               <div className="grid gap-2">
                 {(['STORE', 'HOTEL', 'RENAMY'] as const).map((code) => (
                   <button key={code} type="button" onClick={() => setForm({ ...form, business: code })}
-                    className={`flex min-h-16 items-center gap-3 rounded-xl border-2 bg-white px-3 text-left text-sm font-medium ${form.business === code ? 'border-brand ring-2 ring-brand/20' : 'border-ink/10'}`}>
+                    className={`flex min-h-16 items-center gap-3 rounded-xl border-2 bg-surface px-3 text-left text-sm font-medium ${form.business === code ? 'border-brand ring-2 ring-brand/20' : 'border-ink/10'}`}>
                     <img src={BRAND[code].logo} alt="" className="h-10 w-20 object-contain" />
                     <span>{code === 'RENAMY' ? 'Renamy core staff' : BRAND[code].name}</span>
                   </button>

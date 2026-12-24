@@ -16,9 +16,9 @@ export function InstallButton({ className = '' }: { className?: string }) {
       <button
         type="button"
         onClick={onClick}
-        className={`inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-sm font-semibold text-white shadow-sm active:scale-95 ${className}`}
+        className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-brand px-3.5 py-1.5 text-sm font-semibold text-on-brand shadow-[0_6px_20px_-8px_var(--brand)] active:scale-95 ${className}`}
       >
-        <span aria-hidden>⬇</span> Install app
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10l5 5 5-5M5 20h14" /></svg> Install
       </button>
       {help && <InstallHelp ios={install.ios} onClose={() => setHelp(false)} />}
     </>
@@ -27,9 +27,9 @@ export function InstallButton({ className = '' }: { className?: string }) {
 
 function InstallHelp({ ios, onClose }: { ios: boolean; onClose: () => void }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm p-4 sm:items-center" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Install Asher Reports"
-        className="w-full max-w-sm rounded-2xl bg-white p-5 text-left text-ink shadow-xl" onClick={(e) => e.stopPropagation()}>
+        className="w-full max-w-sm rounded-[1.25rem] border border-line bg-surface p-5 text-left text-ink shadow-xl" onClick={(e) => e.stopPropagation()}>
         <h2 className="text-base font-semibold">Install Asher Reports</h2>
         {ios ? (
           <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm text-ink/80">
@@ -44,7 +44,7 @@ function InstallHelp({ ios, onClose }: { ios: boolean; onClose: () => void }) {
             <li>If nothing happens, tap Chrome's menu (⋮) and look for <b>Install app</b> or <b>Add to home screen</b>.</li>
           </ol>
         )}
-        <button type="button" onClick={onClose} className="mt-5 w-full rounded-xl bg-ink/5 py-2.5 text-sm font-medium">Got it</button>
+        <button type="button" onClick={onClose} className="mt-5 w-full rounded-xl bg-ink/8 py-2.5 text-sm font-medium">Got it</button>
       </div>
     </div>
   );

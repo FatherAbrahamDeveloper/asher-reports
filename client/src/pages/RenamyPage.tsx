@@ -133,7 +133,7 @@ function WorkReportForm({ date, report, onSaved }: { date: string; report: Repor
     onError: (e: ApiError) => setMsg({ tone: 'error', text: e.message }),
   });
   const setTask = (i: number, patch: Partial<Task>) => setTasks((ts) => ts.map((t, j) => (j === i ? { ...t, ...patch } : t)));
-  const area = 'w-full rounded-xl border border-ink/15 bg-white px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
+  const area = 'w-full rounded-xl border border-ink/15 bg-surface px-3.5 py-2.5 outline-none focus:border-brand focus:ring-2 focus:ring-brand/25';
 
   return (
     <Card className="space-y-4">
