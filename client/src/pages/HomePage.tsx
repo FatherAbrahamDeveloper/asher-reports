@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { Badge, Card } from '../components/ui';
 import { SectionHeader } from '../components/SectionHeader';
+import { PhoneAlerts } from './NotificationsPage';
 import { api } from '../lib/api';
 import { useAuth, type Business } from '../lib/auth';
 import { BRAND } from '../lib/brand';
@@ -62,8 +63,10 @@ export function HomePage() {
     if (code === 'RENAMY' && today) {
       return {
         status: today.renamy.late > 0 ? <Badge tone="warn">{today.renamy.late} late</Badge> : undefined,
-        figure: `${today.renamy.clockedIn}/${today.renamy.onDuty}`,
-        note: `Staff clocked in · ${today.renamy.reports} work report${today.renamy.reports === 1 ? '' : 's'}`,
+        figure: today.renamy.onDuty ? `${today.renamy.clockedIn} of ${today.renamy.onDuty}` : String(today.renamy.clockedIn),
+        note: today.renamy.onDuty
+          ? `On duty and clocked in · ${today.renamy.reports} work report${today.renamy.reports === 1 ? '' : 's'}`
+          : `Clocked in · no one on the duty calendar today`,
       };
     }
     return {};
@@ -80,6 +83,8 @@ export function HomePage() {
         )}
         <h1 className="mt-3 font-sans text-lg font-medium text-ink/75">{greeting()}, {first}</h1>
       </header>
+
+      <PhoneAlerts compact />
 
       <div className="space-y-3">
         {companies?.map((c) => {

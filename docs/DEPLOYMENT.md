@@ -129,3 +129,22 @@ Then, in the installed app:
 - **"Invalid environment variables" in the logs:** a required setting is missing; check step 3.
 - **The app opens but sign-in fails on every account:** check `DATABASE_URL`, then `/api/health/ready`.
 - **Staff see an old version:** close the app completely and open it again.
+
+## Phone notifications
+
+Notifications inside the app (the bell) work with no setup. Lock-screen alerts need two keys, created once:
+
+1. On your laptop, in the `server` folder: `npx web-push generate-vapid-keys`
+2. In Render, open the service, go to **Environment**, and add:
+   - `VAPID_PUBLIC_KEY`: the public key
+   - `VAPID_PRIVATE_KEY`: the private key (keep it secret; never put it in GitHub)
+   - `VAPID_SUBJECT`: `mailto:` followed by an email address you check, e.g. `mailto:admin@renamygroup.com`
+3. Save. Render restarts the app.
+4. On each phone, open the app, tap the bell, then **Turn on alerts**. A test alert arrives straight away.
+
+Don't change the keys later: every phone that turned alerts on would have to turn them on again.
+iPhones need iOS 16.4 or later and the app opened from the Home Screen icon.
+
+Reminders (missing store report at 9:30 pm, hotel day not closed by 10:00 am, Renamy staff not clocked in
+by 9:30 am, still clocked in at 5:30 pm) run inside the app every 5 minutes. They rely on the keep-awake
+ping; if the server was asleep, a reminder goes out when it wakes.

@@ -13,6 +13,12 @@ const schema = z.object({
   SUPER_ADMIN_NAME: z.string().optional(),
   SUPER_ADMIN_USERNAME: z.string().optional(),
   SUPER_ADMIN_PASSWORD: z.string().optional(),
+  // Phone notifications (Web Push). Generate once with: npx web-push generate-vapid-keys
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  VAPID_SUBJECT: z.string().default('mailto:admin@renamygroup.com'),
+  // Reminders (missing reports, clock-ins). Off in tests.
+  REMINDERS: z.enum(['on', 'off']).default('on'),
 });
 
 const parsed = schema.safeParse(process.env);

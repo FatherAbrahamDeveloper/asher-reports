@@ -24,6 +24,7 @@ import { imprestRouter } from './modules/imprest/imprest.routes.js';
 import { analyticsRouter } from './modules/analytics/analytics.routes.js';
 import { exportsRouter } from './modules/analytics/exports.routes.js';
 import { auditRouter } from './modules/audit/audit.routes.js';
+import { notificationsRouter } from './modules/notifications/notifications.routes.js';
 
 export function createApp() {
   const app = express();
@@ -78,6 +79,7 @@ export function createApp() {
   v1.use('/rota', rotaRouter);
   v1.use('/renamy', renamyRouter);
   v1.use('/audit', auditRouter);
+  v1.use('/notifications', notificationsRouter);
   v1.use('/imprest', imprestRouter);
   v1.use('/analytics', analyticsRouter);
   v1.use('/exports', exportsRouter);

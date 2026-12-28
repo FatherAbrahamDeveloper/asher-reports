@@ -84,10 +84,11 @@ describe('hotel', () => {
 });
 
 describe('duty calendar', () => {
-  it('management sets a weekly pattern; staff see the right things', async () => {
+  it('only the Super Admin sets a weekly pattern; staff see the right things', async () => {
     const m = lagosDate().slice(0, 7);
-    expect((await request(app).post('/api/v1/rota/pattern').set(bearer(mgr)).send({ business: 'RENAMY', userId: ids['r.one'], month: m, weekdays: [1, 3, 5] })).status).toBe(200);
-    await request(app).post('/api/v1/rota/pattern').set(bearer(mgr)).send({ business: 'RENAMY', userId: ids['r.two'], month: m, weekdays: [2, 4] });
+    expect((await request(app).post('/api/v1/rota/pattern').set(bearer(mgr)).send({ business: 'RENAMY', userId: ids['r.one'], month: m, weekdays: [1, 3, 5] })).status).toBe(403);
+    expect((await request(app).post('/api/v1/rota/pattern').set(bearer(root)).send({ business: 'RENAMY', userId: ids['r.one'], month: m, weekdays: [1, 3, 5] })).status).toBe(200);
+    await request(app).post('/api/v1/rota/pattern').set(bearer(root)).send({ business: 'RENAMY', userId: ids['r.two'], month: m, weekdays: [2, 4] });
     expect((await request(app).post('/api/v1/rota/pattern').set(bearer(ren1)).send({ business: 'RENAMY', userId: ids['r.one'], month: m, weekdays: [] })).status).toBe(403);
     const mine = (await request(app).get(`/api/v1/rota?business=RENAMY&month=${m}`).set(bearer(ren1))).body.data;
     expect(mine.staff).toHaveLength(1);
@@ -96,8 +97,8 @@ describe('duty calendar', () => {
     // store Sunday split shift
     const sunday = mine.days.find((d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() === 0);
     const monday = mine.days.find((d: string) => new Date(`${d}T12:00:00Z`).getUTCDay() === 1);
-    expect((await request(app).post('/api/v1/rota/set').set(bearer(mgr)).send({ business: 'STORE', userId: ids['s.one'], date: sunday, shift: 'MORNING' })).status).toBe(200);
-    expect((await request(app).post('/api/v1/rota/set').set(bearer(mgr)).send({ business: 'STORE', userId: ids['s.one'], date: monday, shift: 'MORNING' })).status).toBe(400);
+    expect((await request(app).post('/api/v1/rota/set').set(bearer(root)).send({ business: 'STORE', userId: ids['s.one'], date: sunday, shift: 'MORNING' })).status).toBe(200);
+    expect((await request(app).post('/api/v1/rota/set').set(bearer(root)).send({ business: 'STORE', userId: ids['s.one'], date: monday, shift: 'MORNING' })).status).toBe(400);
   });
 });
 

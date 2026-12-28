@@ -1,6 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './lib/auth';
 import { FullPageSpinner } from './components/ui';
 import { Layout } from './components/Layout';
@@ -13,6 +13,7 @@ import { ProfilePage } from './pages/ProfilePage';
 import { StorePage } from './pages/StorePage';
 import { NotesPage } from './pages/NotesPage';
 import { ActivityPage } from './pages/ActivityPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { MorePage } from './pages/MorePage';
 import { HotelPage } from './pages/HotelPage';
 // Heavier pages load only when opened, so staff phones download less.
@@ -21,7 +22,12 @@ const ClockLinkPage = lazy(() => import('./pages/RenamyPage').then((m) => ({ def
 const ImprestPage = lazy(() => import('./pages/ImprestPage').then((m) => ({ default: m.ImprestPage })));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })));
 
+// After anything is saved, check for new notifications shortly (they are sent just after the save).
+const mutationCache = new MutationCache({
+  onSuccess: () => { setTimeout(() => queryClient.invalidateQueries({ queryKey: ['notifications'] }), 800); },
+});
 const queryClient = new QueryClient({
+  mutationCache,
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true, staleTime: 30_000 } },
 });
 
@@ -63,6 +69,7 @@ export default function App() {
               <Route path="accounts" element={<Allow permission="users.read"><AccountsPage /></Allow>} />
               <Route path="analytics" element={<Allow permission="analytics.read"><AnalyticsPage /></Allow>} />
               <Route path="notes" element={<Allow permission="notes.use"><NotesPage /></Allow>} />
+              <Route path="notifications" element={<NotificationsPage />} />
               <Route path="activity" element={<Allow permission="audit.read"><ActivityPage /></Allow>} />
               <Route path="more" element={<MorePage />} />
               <Route path="profile" element={<ProfilePage />} />

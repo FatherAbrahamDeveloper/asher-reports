@@ -4,11 +4,13 @@ import { InstallButton } from './InstallButton';
 import { Icon, type IconName } from './icons';
 import { BRAND, RENAMY_LOGO, themeFor } from '../lib/brand';
 import { ROLE_LABEL, useAuth } from '../lib/auth';
+import { useUnread } from '../lib/notifications';
 
 type Item = { to: string; label: string; icon: IconName; show: boolean };
 
 export function Layout() {
   const { me, can, logout } = useAuth();
+  const { data: unread } = useUnread(!!me);
   if (!me) return null;
   const business = me.user.business;
   const logo = business ? BRAND[business].logo : RENAMY_LOGO;
@@ -53,6 +55,15 @@ export function Layout() {
           <Logo src={compactLogo} compact className="min-w-0 md:hidden" />
           <div className="ml-auto flex items-center gap-2">
             <InstallButton />
+            <NavLink to="/notifications" aria-label={unread?.unread ? `Notifications, ${unread.unread} unread` : 'Notifications'}
+              className={({ isActive }) => `relative flex size-9 items-center justify-center rounded-full border border-line transition ${isActive ? 'bg-brand-soft text-brand' : 'bg-raised text-ink/80 hover:text-ink'}`}>
+              <Icon name="bell" className="size-[18px]" />
+              {!!unread?.unread && (
+                <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-on-brand ring-2 ring-paper">
+                  {unread.unread > 99 ? '99+' : unread.unread}
+                </span>
+              )}
+            </NavLink>
             <ModeToggle className="md:hidden" />
             <Link to="/profile" className="flex items-center gap-2.5 rounded-full py-0.5 pl-0.5 pr-0.5 text-right sm:pr-3 sm:hover:bg-ink/5" aria-label="Your profile">
               <span className="flex size-9 items-center justify-center rounded-full bg-brand font-display text-sm font-bold text-on-brand">{me.user.fullName[0]}</span>

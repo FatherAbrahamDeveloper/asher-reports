@@ -30,6 +30,8 @@ export default defineConfig({
         // Cache the app shell only. API responses (reports, money) are never cached.
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
         globIgnores: ['mediapipe/**'],
+        // Lock-screen alerts (push) and what happens when one is tapped.
+        importScripts: ['push-sw.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [{ urlPattern: /\/api\//, handler: 'NetworkOnly' }],

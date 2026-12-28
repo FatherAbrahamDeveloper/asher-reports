@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useQueryClient } from '@tanstack/react-query';
 import { clearLocalData } from './local';
 import { api, refreshSession, setAccessToken, setSessionLostHandler } from './api';
+import { stopPushOnThisPhone } from './notifications';
 
 export type Role = 'SUPER_ADMIN' | 'MANAGEMENT' | 'STORE_STAFF' | 'HOTEL_STAFF' | 'RENAMY_STAFF';
 export type Business = 'STORE' | 'HOTEL' | 'RENAMY';
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await setToken(accessToken);
     },
     logout: async () => {
+      await stopPushOnThisPhone();
       await api('/auth/logout', { method: 'POST' }).catch(() => undefined);
       setAccessToken(null);
       queryClient.clear();
