@@ -113,6 +113,10 @@ describe('Renamy work reports and clock-in', () => {
     expect((await request(app).get('/api/v1/renamy/clock-code').set(bearer(ren1))).status).toBe(403);
     expect((await request(app).post('/api/v1/renamy/clock').set(bearer(ren1)).send({ code: 'wrong-code-123456' })).body.error.code).toBe('INVALID_CODE');
     expect((await request(app).post('/api/v1/renamy/clock').set(bearer(ren1)).send({ code })).body.data.action).toBe('CLOCKED_IN');
+    await new Promise((r) => setTimeout(r, 300));
+    const told = (await request(app).get('/api/v1/notifications').set(bearer(root))).body.data.items as { title: string; body: string }[];
+    expect(told[0].title).toMatch(/clocked in/);
+    expect(told[0].body).toMatch(/^At \d{2}:\d{2}/);
     expect((await request(app).post('/api/v1/renamy/clock').set(bearer(ren1)).send({ code })).body.error.code).toBe('REPORT_REQUIRED');
     const today = lagosDate();
     const rep = await request(app).put(`/api/v1/renamy/me/reports/${today}`).set(bearer(ren1)).send({

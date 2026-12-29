@@ -90,12 +90,16 @@ const RULES: Record<string, (c: Ctx) => Promise<void>> = {
     await notify([actorId], a.late
       ? { kind: 'alert', title: `Clocked in at ${at}`, body: `That is ${a.lateMinutes} minute${a.lateMinutes === 1 ? '' : 's'} after 9:00, so today is marked late.`, link: '/renamy' }
       : { kind: 'success', title: `Clocked in at ${at}`, body: 'Have a good day. Remember your work report before you clock out.', link: '/renamy' });
-    if (a.late) await notify(await overseers(), { title: 'Late clock-in', body: `${name} clocked in at ${at} (${a.lateMinutes} min late).`, link: '/renamy' });
+    await notify(await overseers(actorId), a.late
+      ? { kind: 'alert', title: `${name} clocked in late`, body: `At ${at}, ${a.lateMinutes} minute${a.lateMinutes === 1 ? '' : 's'} after 9:00.`, link: '/renamy' }
+      : { title: `${name} clocked in`, body: `At ${at}, on time.`, link: '/renamy' });
   },
   'renamy.clock_out': async ({ a, actorId, name }) => {
     const at = clock(new Date());
     await notify([actorId], { kind: 'success', title: `Clocked out at ${at}`, body: a.leftEarly ? 'This is before 5:00 pm, so it is marked as leaving early.' : 'Your day is complete. See you tomorrow.', link: '/renamy' });
-    if (a.leftEarly) await notify(await overseers(), { title: 'Left early', body: `${name} clocked out at ${at}, before 5:00 pm.`, link: '/renamy' });
+    await notify(await overseers(actorId), a.leftEarly
+      ? { kind: 'alert', title: `${name} left early`, body: `Clocked out at ${at}, before 5:00 pm.`, link: '/renamy' }
+      : { title: `${name} clocked out`, body: `At ${at}.`, link: '/renamy' });
   },
   'renamy.report_saved': async ({ actorId }) => {
     await notify([actorId], { kind: 'success', title: 'Work report saved', body: 'You can still edit it until midnight.', link: '/renamy', dedupeKey: `work-report-${new Date().toISOString().slice(0, 10)}` });
