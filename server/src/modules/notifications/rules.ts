@@ -56,9 +56,10 @@ const RULES: Record<string, (c: Ctx) => Promise<void>> = {
   // ---------- Hotel ----------
   'hotel.booking_added': async ({ a, actorId, name }) => {
     await notify([actorId], { kind: 'success', title: 'Booking saved', body: `Room ${a.room}, ${stay(a.stay)}, ${naira(a.amount)} on ${day(a.date)}.`, link: '/hotel' });
-    if (a.referencePrice && a.amount < a.referencePrice) {
-      await notify(await overseers(actorId), { title: 'Discounted hotel booking', body: `${name}: Room ${a.room}, ${stay(a.stay)} for ${naira(a.amount)} (standard ${naira(a.referencePrice)}). Note: ${a.note || '—'}`, link: '/hotel' });
-    }
+    const discounted = !!a.referencePrice && a.amount < a.referencePrice;
+    await notify(await overseers(actorId), discounted
+      ? { kind: 'alert', title: 'Discounted hotel booking', body: `${name}: Room ${a.room}, ${stay(a.stay)} for ${naira(a.amount)} (standard ${naira(a.referencePrice)}). Note: ${a.note || '—'}`, link: '/hotel' }
+      : { title: 'New hotel booking', body: `${name}: Room ${a.room}, ${stay(a.stay)}, ${naira(a.amount)}.`, link: '/hotel' });
   },
   'hotel.booking_changed': async ({ a, b, actorId, name }) => {
     const room = await roomNo(a.roomId ?? b.roomId);

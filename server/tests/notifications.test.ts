@@ -48,6 +48,8 @@ describe('notifications', () => {
     expect(mine[0]).toMatchObject({ title: 'Booking saved', kind: 'success' });
     expect(mine[0].body).toContain('₦15,000');
     expect(await titles(storeA)).not.toContain('Booking saved'); // other businesses hear nothing
+    const told = (await list(mgr)).find((n) => n.title === 'New hotel booking');
+    expect(told?.body).toMatch(/^n\.hotela: Room \S+, 3 hours, ₦15,000\.$/);
 
     await request(app).post(`/api/v1/hotel/bookings/${booking.id}/cancel`).set(bearer(root)).send({ reason: 'Guest never arrived' });
     await settle();
