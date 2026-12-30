@@ -5,13 +5,13 @@ import { MoneyInput, toNumber } from '../components/MoneyInput';
 import { printWhenReady } from '../lib/print';
 import { api, ApiError } from '../lib/api';
 import { useAuth } from '../lib/auth';
-import { dateTime, longDate, naira } from '../lib/format';
+import { dateTime, longDate, naira, timeOfDay } from '../lib/format';
 import { expenditureText } from '../lib/reportText';
 
 type Entry = {
   id: string; entryDate: string; type: 'OPENING' | 'RECEIVED' | 'EXPENSE'; description: string; categoryName: string | null;
   expenseFor: 'STORE' | 'HOTEL' | 'GENERAL' | null; amount: number; receiptNo: string; paymentMethod: string | null; notes: string | null;
-  recordedByName: string | null; cancelledAt: string | null; cancelReason: string | null; createdAt: string; balance: number;
+  recordedByName: string | null; cancelledAt: string | null; cancelReason: string | null; createdAt: string; balance: number; source: 'APP' | 'IMPORT';
 };
 type List = { from: string; to: string; openingBalance: number; entries: Entry[]; currentBalance: number; hasOpening: boolean };
 const FOR_LABEL = { STORE: 'Store', HOTEL: 'Hotel', GENERAL: 'Renamy/General' } as const;
@@ -32,7 +32,8 @@ export function ImprestPage() {
         {data && (
           <div className="brand-glow w-full rounded-[1.25rem] border border-line bg-surface px-5 py-4 sm:w-auto sm:min-w-64">
             <div className="text-sm text-ink/60">Current balance</div>
-            <div className="tabular mt-1 font-display text-4xl font-semibold text-brand">{naira(data.currentBalance)}</div>
+            <div className={`tabular mt-1 font-display text-4xl font-semibold ${data.currentBalance < 0 ? 'text-red-700' : 'text-brand'}`}>{naira(data.currentBalance)}</div>
+            {data.currentBalance < 0 && <div className="mt-1 text-xs text-red-700">In debt: {naira(-data.currentBalance)} more has been spent than received.</div>}
           </div>
         )}
       </div>
@@ -164,12 +165,12 @@ function EntryRow({ e }: { e: Entry }) {
             {e.type === 'OPENING' && <Badge tone="renamy">Starting balance</Badge>}
             {e.cancelledAt && <Badge tone="bad">Cancelled</Badge>}
           </div>
-          <div className="text-xs text-ink/55">{e.receiptNo} · {longDate(e.entryDate)} · {e.recordedByName ?? 'Imported'}</div>
+          <div className="text-xs text-ink/55">{e.receiptNo} · {when(e)} · {e.recordedByName ?? 'Imported'}</div>
           {e.cancelReason && <div className="text-xs text-red-700">Cancelled: {e.cancelReason}</div>}
         </div>
         <div className="text-right tabular-nums">
           <div className={`font-semibold ${out ? 'text-red-700' : 'text-brand'} ${e.cancelledAt ? 'line-through' : ''}`}>{out ? '−' : '+'}{naira(e.amount)}</div>
-          <div className="text-xs text-ink/55">bal {naira(e.balance)}</div>
+          <div className={`text-xs ${e.balance < 0 ? 'font-medium text-red-700' : 'text-ink/55'}`}>bal {naira(e.balance)}</div>
         </div>
       </div>
       {!mode && (
@@ -206,13 +207,22 @@ function EntryRow({ e }: { e: Entry }) {
   );
 }
 
+/** Imported entries came from the paper book, which has dates but no times. */
+const recordedAt = (e: Entry) => (e.source === 'IMPORT' ? 'time not recorded (paper book)' : dateTime(e.createdAt));
+/** Date of the expense, with the time it was entered; notes when it was entered on a later day. */
+function when(e: Entry) {
+  if (e.source === 'IMPORT') return longDate(e.entryDate);
+  const enteredOn = new Date(e.createdAt).toLocaleDateString('en-CA', { timeZone: 'Africa/Lagos' });
+  return enteredOn === e.entryDate ? `${longDate(e.entryDate)}, ${timeOfDay(e.createdAt)}` : `${longDate(e.entryDate)} (entered ${dateTime(e.createdAt)})`;
+}
+
 function Receipt({ e, onClose }: { e: Entry; onClose: () => void }) {
   const html = `<!doctype html><title>${e.receiptNo}</title><body style="font-family:system-ui;max-width:520px;margin:40px auto;color:#1d2617">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #4a6b0c;padding-bottom:12px">
       <img src="${location.origin}/brand/renamy.png" style="height:56px"><div style="text-align:right"><b style="font-size:20px">${e.type === 'EXPENSE' ? 'EXPENDITURE' : 'RECEIPT'}</b><br>${e.receiptNo}</div></div>
     <table style="width:100%;margin-top:20px;font-size:15px;border-collapse:collapse">
       ${[['Date', longDate(e.entryDate)], ['Description', e.description], ['Category', e.categoryName ?? '—'], ['For', e.expenseFor ? FOR_LABEL[e.expenseFor] : '—'],
-        ['Payment method', e.paymentMethod ?? '—'], ['Note', e.notes ?? '—'], ['Recorded by', e.recordedByName ?? '—'], ['Recorded on', dateTime(e.createdAt)]]
+        ['Payment method', e.paymentMethod ?? '—'], ['Note', e.notes ?? '—'], ['Recorded by', e.recordedByName ?? 'Imported from the paper book'], ['Recorded at', recordedAt(e)]]
         .map(([k, v]) => `<tr><td style="padding:8px 0;color:#666;width:40%">${k}</td><td style="padding:8px 0">${String(v).replace(/</g, '&lt;')}</td></tr>`).join('')}
       <tr><td style="padding:14px 0;border-top:2px solid #ddd;font-weight:600">Amount</td><td style="padding:14px 0;border-top:2px solid #ddd;font-size:22px;font-weight:700">₦${e.amount.toLocaleString('en-NG')}</td></tr>
     </table>
@@ -228,7 +238,8 @@ function Receipt({ e, onClose }: { e: Entry; onClose: () => void }) {
   }
   return (
     <div className="mt-2 space-y-2 rounded-xl bg-ink/[0.03] p-3 text-sm">
-      <div><b>{e.receiptNo}</b> · {longDate(e.entryDate)} · {naira(e.amount)}</div>
+      <div><b>{e.receiptNo}</b> · {naira(e.amount)}</div>
+      <div className="text-ink/65">{longDate(e.entryDate)} · recorded {recordedAt(e)}</div>
       <div className="flex gap-2"><Button onClick={printIt}>Print / save as PDF</Button><Button variant="ghost" onClick={onClose}>Close</Button></div>
     </div>
   );

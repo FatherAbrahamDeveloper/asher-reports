@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { Badge, Card } from '../components/ui';
 import { SectionHeader } from '../components/SectionHeader';
+import { Icon } from '../components/icons';
 import { PhoneAlerts } from './NotificationsPage';
 import { api } from '../lib/api';
 import { useAuth, type Business } from '../lib/auth';
@@ -39,6 +40,12 @@ export function HomePage() {
     queryKey: ['analytics', 'today'],
     queryFn: () => api<Today>('/analytics/today'),
     enabled: can('analytics.read'),
+  });
+  const monthStart = companies?.[0] ? `${companies[0].businessDate.slice(0, 8)}01` : '';
+  const { data: imprest } = useQuery({
+    queryKey: ['imprest', 'home', monthStart],
+    queryFn: () => api<{ total: number; currentBalance: number }>(`/imprest/summary?from=${monthStart}&to=${companies![0].businessDate}`),
+    enabled: can('imprest.read') && !!monthStart,
   });
   const first = me!.user.fullName.split(' ')[0];
   const date = companies?.[0] ? new Date(`${companies[0].businessDate}T12:00:00Z`) : null;
@@ -107,6 +114,27 @@ export function HomePage() {
             </Link>
           );
         })}
+
+        {imprest && (
+          <Link to="/imprest" data-theme="renamy" className="group block">
+            <Card className="brand-glow relative flex items-center gap-4 overflow-hidden transition group-hover:border-brand/40">
+              <span className={`absolute inset-y-4 left-0 w-1 rounded-r-full ${imprest.currentBalance < 0 ? 'bg-red-700' : 'bg-brand'}`} aria-hidden />
+              <span className="ml-1 flex h-11 w-16 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand sm:w-20"><Icon name="imprest" className="size-6" /></span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-display text-[1.05rem] font-semibold">Imprest book</span>
+                  {imprest.currentBalance < 0 && <Badge tone="bad">In debt</Badge>}
+                </div>
+                <div className="mt-0.5 text-sm text-ink/55">{naira(imprest.total)} spent this month</div>
+              </div>
+              <div className="shrink-0 text-right">
+                <div className={`tabular font-display text-xl font-semibold sm:text-2xl ${imprest.currentBalance < 0 ? 'text-red-700' : 'text-brand'}`}>{naira(imprest.currentBalance)}</div>
+                <div className="text-xs text-ink/50">{imprest.currentBalance < 0 ? 'owed' : 'balance'}</div>
+              </div>
+              <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-ink/30 transition group-hover:translate-x-0.5 group-hover:text-brand" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+            </Card>
+          </Link>
+        )}
       </div>
     </div>
   );
